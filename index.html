@@ -401,7 +401,25 @@ select option { background:var(--surface2); }
           </div>
           <div class="chart-wrap">
             <div class="bar-chart">
-              ${[['Sun',.55,.35,.10],['Mon',.38,.40,.08],['Tue',.45,.38,.12],['Wed',.42,.42,.05],['Thu',.50,.36,.18],['Fri',.78,.35,.22],['Sat',.90,.40,.30]].map(([d,a,b,c])=>`
+             <div class="bar-group"><div class="bar-stack"><div class="bar" style="height:55%;background:var(--accent)"></div><div class="bar" style="height:35%;background:var(--accent2)"></div><div class="bar" style="height:10%;background:var(--blue)"></div></div><div class="bar-lbl">Sun</div></div>
+<div class="bar-group"><div class="bar-stack"><div class="bar" style="height:38%;background:var(--accent)"></div><div class="bar" style="height:40%;background:var(--accent2)"></div><div class="bar" style="height:8%;background:var(--blue)"></div></div><div class="bar-lbl">Mon</div></div>
+<div class="bar-group"><div class="bar-stack"><div class="bar" style="height:45%;background:var(--accent)"></div><div class="bar" style="height:38%;background:var(--accent2)"></div><div class="bar" style="height:12%;background:var(--blue)"></div></div><div class="bar-lbl">Tue</div></div>
+<div class="bar-group"><div class="bar-stack"><div class="bar" style="height:42%;background:var(--accent)"></div><div class="bar" style="height:42%;background:var(--accent2)"></div><div class="bar" style="height:5%;background:var(--blue)"></div></div><div class="bar-lbl">Wed</div></div>
+<div class="bar-group"><div class="bar-stack"><div class="bar" style="height:50%;background:var(--accent)"></div><div class="bar" style="height:36%;background:var(--accent2)"></div><div class="bar" style="height:18%;background:var(--blue)"></div></div><div class="bar-lbl">Thu</div></div>
+<div class="bar-group"><div class="bar-stack"><div class="bar" style="height:78%;background:var(--accent)"></div><div class="bar" style="height:35%;background:var(--accent2)"></div><div class="bar" style="height:22%;background:var(--blue)"></div></div><div class="bar-lbl">Fri</div></div>
+<div class="bar-group"><div class="bar-stack"><div class="bar" style="height:90%;background:var(--accent)"></div><div class="bar" style="height:40%;background:var(--accent2)"></div><div class="bar" style="height:30%;background:var(--blue)"></div></div><div class="bar-lbl">Sat</div></div>
+```
+
+---
+
+**Fix 2 — AI Insights page (around line 753)**
+
+Find this:
+```
+${[
+  {c:'red',icon:'🚨',t:'Food Cost Emergency'...
+  ...
+].map(({c,icon,t,b,action})=>`...`).join('')}
               <div class="bar-group">
                 <div class="bar-stack">
                   <div class="bar" style="height:${a*100}%;background:var(--accent)"></div>
