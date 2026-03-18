@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RestaurantBooks — hellobooks.ai for Restaurants</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0d0a;
+  --surface: #1a1612;
+  --surface2: #231f1a;
+  --surface3: #2a2520;
+  --border: #2e2820;
+  --accent: #e8a045;
+  --accent2: #c85a2a;
+  --green: #6dbf8e;
+  --blue: #5b9bd5;
+  --red: #e05555;
+  --purple: #9b7ed6;
+  --text: #f0ebe2;
+  --text2: #9e9288;
+  --text3: #6b6158;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 232px; flex-shrink: 0; height: 100vh;
+  background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; position: relative; z-index: 20;
+}
+.sidebar::after {
+  content:''; position:absolute; top:0; right:-1px; bottom:0; width:1px;
+  background: linear-gradient(to bottom, transparent, var(--accent)30, transparent);
+}
+.logo { padding: 22px 20px 18px; border-bottom: 1px solid var(--border); }
+.logo-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--accent); }
+.logo-tag { font-size: 9px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+.nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+.nav-section { padding: 10px 16px 4px; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text3); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 18px;
+  cursor: pointer; color: var(--text2); font-size: 13px; font-weight: 400;
+  border-left: 2px solid transparent; margin: 1px 0; transition: all 0.18s; user-select: none;
+}
+.nav-item:hover { color: var(--text); background: var(--surface2); }
+.nav-item.active { color: var(--accent); background: rgba(232,160,69,0.07); border-left-color: var(--accent); font-weight: 500; }
+.nav-icon { font-size: 14px; width: 16px; text-align: center; }
+.nav-badge { margin-left: auto; background: var(--accent2); color: #fff; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+.nav-badge.green { background: var(--green); }
+
+.sidebar-bottom { padding: 14px; border-top: 1px solid var(--border); }
+.ai-btn {
+  width: 100%; background: linear-gradient(135deg, rgba(232,160,69,0.12), rgba(200,90,42,0.1));
+  border: 1px solid rgba(232,160,69,0.3); color: var(--accent); padding: 9px 12px; border-radius: 8px;
+  font-size: 12px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;
+  font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+}
+.ai-btn:hover { background: rgba(232,160,69,0.18); }
+
+/* ── MAIN ── */
+.main { flex: 1; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 26px; border-bottom: 1px solid var(--border);
+  background: var(--bg); flex-shrink: 0;
+}
+.page-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; }
+.page-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.date-pill {
+  background: var(--surface); border: 1px solid var(--border); padding: 6px 12px;
+  border-radius: 7px; font-size: 11px; color: var(--text2); cursor: pointer; user-select: none;
+}
+.btn-add {
+  background: var(--accent); color: var(--bg); border: none; padding: 7px 14px; border-radius: 7px;
+  font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s;
+}
+.btn-add:hover { opacity: 0.85; }
+
+.content-area { flex: 1; overflow-y: auto; padding: 22px 26px; }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── SHARED COMPONENTS ── */
+.metrics-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 13px; margin-bottom: 18px; }
+.metric-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+  padding: 16px 18px; position: relative; overflow: hidden; cursor: default;
+  transition: border-color 0.2s;
+}
+.metric-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: var(--mc, var(--accent)); }
+.metric-card:hover { border-color: color-mix(in srgb, var(--mc, var(--accent)) 40%, transparent); }
+.metric-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 500; }
+.metric-value { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--text); margin: 6px 0 3px; line-height: 1; }
+.metric-delta { font-size: 10.5px; font-weight: 500; }
+.delta-up { color: var(--green); }
+.delta-down { color: var(--red); }
+.delta-warn { color: var(--accent); }
+.metric-icon { position:absolute; top:14px; right:14px; font-size:20px; opacity:0.2; }
+
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; overflow: hidden; margin-bottom: 18px; }
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+}
+.panel-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.panel-sub { font-size: 10.5px; color: var(--text3); margin-top: 1px; }
+.panel-link { font-size: 11px; color: var(--accent); cursor: pointer; background: none; border: none; font-family: 'DM Sans', sans-serif; }
+.panel-link:hover { text-decoration: underline; }
+
+.grid2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+.grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+.grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+/* Table */
+table { width: 100%; border-collapse: collapse; }
+thead th { padding: 9px 16px; font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; text-align: left; background: var(--surface2); border-bottom: 1px solid var(--border); }
+tbody td { padding: 10px 16px; font-size: 12.5px; color: var(--text2); border-bottom: 1px solid var(--border); }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(255,255,255,0.015); color: var(--text); }
+
+.badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; gap: 3px; }
+.badge-green { background: rgba(109,191,142,0.15); color: var(--green); }
+.badge-amber { background: rgba(232,160,69,0.15); color: var(--accent); }
+.badge-red { background: rgba(224,85,85,0.15); color: var(--red); }
+.badge-blue { background: rgba(91,155,213,0.15); color: var(--blue); }
+.badge-purple { background: rgba(155,126,214,0.15); color: var(--purple); }
+
+.ai-chip { display:inline-flex; align-items:center; gap:3px; font-size:9px; color:var(--accent); background:rgba(232,160,69,0.1); padding:1px 5px; border-radius:4px; font-weight:500; margin-left:4px; vertical-align:middle; }
+
+/* AI Banner */
+.ai-banner {
+  background: linear-gradient(135deg, rgba(232,160,69,0.1), rgba(200,90,42,0.06));
+  border: 1px solid rgba(232,160,69,0.22); border-radius: 11px; padding: 13px 18px;
+  display: flex; align-items: center; gap: 13px; margin-bottom: 18px;
+}
+.ai-banner-icon { width:34px; height:34px; background: linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+.ai-banner strong { font-size:12.5px; color:var(--accent); font-weight:600; }
+.ai-banner p { font-size:11.5px; color:var(--text2); margin-top:2px; line-height:1.4; }
+.ai-banner-btn { margin-left:auto; background:var(--accent); color:var(--bg); border:none; padding:6px 13px; border-radius:7px; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap; font-family:'DM Sans',sans-serif; flex-shrink:0; }
+
+/* Progress bar */
+.prog-row { display:flex; flex-direction:column; gap:4px; padding:12px 18px; border-bottom:1px solid var(--border); }
+.prog-row:last-child { border-bottom:none; }
+.prog-label-row { display:flex; justify-content:space-between; align-items:center; }
+.prog-name { font-size:12px; color:var(--text2); display:flex; align-items:center; gap:7px; }
+.prog-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.prog-amount { font-size:12px; font-weight:600; color:var(--text); }
+.prog-pct { font-size:10px; color:var(--text3); }
+.prog-track { height:4px; background:var(--surface2); border-radius:2px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:2px; }
+
+/* Bar Chart */
+.chart-wrap { padding:18px; }
+.bar-chart { display:flex; align-items:flex-end; gap:7px; height:150px; position:relative; margin-bottom:8px; }
+.bar-chart::before, .bar-chart::after { content:''; position:absolute; left:0; right:0; height:1px; background:var(--border); }
+.bar-chart::before { top:0; }
+.bar-chart::after { top:50%; }
+.bar-group { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.bar-stack { width:100%; display:flex; gap:2px; align-items:flex-end; height:140px; }
+.bar { flex:1; border-radius:3px 3px 0 0; min-height:3px; cursor:pointer; transition:opacity 0.15s; }
+.bar:hover { opacity:0.75; }
+.bar-lbl { font-size:9.5px; color:var(--text3); }
+.chart-legend { display:flex; gap:14px; }
+.legend-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+.legend-item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text2); }
+
+/* Shift grid */
+.shift-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); }
+.shift-cell { background:var(--surface); padding:14px 12px; text-align:center; cursor:pointer; transition:background 0.15s; }
+.shift-cell:hover { background:var(--surface2); }
+.shift-name { font-size:9.5px; color:var(--text3); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; }
+.shift-cost { font-size:16px; font-weight:600; color:var(--text); }
+.shift-hrs { font-size:10px; color:var(--text3); margin-top:2px; }
+.labor-bar-row { display:flex; align-items:center; gap:8px; padding:10px 18px; border-top:1px solid var(--border); }
+.labor-bar-lbl { font-size:10.5px; color:var(--text3); width:80px; }
+.labor-bar-track { flex:1; height:5px; background:var(--surface2); border-radius:3px; overflow:hidden; }
+.labor-bar-fill { height:100%; border-radius:3px; }
+.labor-bar-val { font-size:10.5px; color:var(--text2); width:42px; text-align:right; }
+
+/* Quick actions */
+.qa-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:14px; }
+.qa-btn {
+  background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:11px;
+  cursor:pointer; display:flex; align-items:center; gap:9px; transition:all 0.15s;
+}
+.qa-btn:hover { border-color:rgba(232,160,69,0.35); background:rgba(232,160,69,0.05); }
+.qa-icon { width:30px; height:30px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+.qa-label { font-size:11.5px; font-weight:600; color:var(--text); }
+.qa-sub { font-size:10px; color:var(--text3); margin-top:1px; }
+
+/* Form elements */
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:18px; }
+.form-group { display:flex; flex-direction:column; gap:5px; }
+.form-group.full { grid-column:1/-1; }
+label { font-size:11px; color:var(--text3); font-weight:500; text-transform:uppercase; letter-spacing:0.5px; }
+input, select, textarea {
+  background:var(--surface2); border:1px solid var(--border); border-radius:7px;
+  padding:9px 12px; color:var(--text); font-size:13px; font-family:'DM Sans',sans-serif;
+  outline:none; transition:border-color 0.15s;
+}
+input:focus, select:focus, textarea:focus { border-color:rgba(232,160,69,0.5); }
+select option { background:var(--surface2); }
+.form-actions { padding:0 18px 18px; display:flex; gap:10px; }
+.btn-save { background:var(--accent); color:var(--bg); border:none; padding:9px 20px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; }
+.btn-save:hover { opacity:0.85; }
+.btn-cancel { background:var(--surface2); color:var(--text2); border:1px solid var(--border); padding:9px 18px; border-radius:8px; font-size:13px; cursor:pointer; font-family:'DM Sans',sans-serif; }
+
+/* Section tabs */
+.tabs { display:flex; gap:2px; padding:0 18px; border-bottom:1px solid var(--border); background:var(--surface2); }
+.tab { padding:10px 16px; font-size:12px; cursor:pointer; color:var(--text3); border-bottom:2px solid transparent; margin-bottom:-1px; transition:all 0.15s; user-select:none; }
+.tab:hover { color:var(--text2); }
+.tab.active { color:var(--accent); border-bottom-color:var(--accent); font-weight:500; }
+
+/* AI Chat */
+.chat-float {
+  position:fixed; bottom:22px; right:22px; width:50px; height:50px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:20px;
+  cursor:pointer; box-shadow:0 4px 20px rgba(232,160,69,0.35); z-index:100;
+  animation:pulse 3s ease-in-out infinite; transition:transform 0.2s;
+}
+.chat-float:hover { transform:scale(1.08); }
+@keyframes pulse { 0%,100%{box-shadow:0 4px 18px rgba(232,160,69,0.35)}50%{box-shadow:0 4px 28px rgba(232,160,69,0.6)} }
+
+.chat-modal {
+  position:fixed; bottom:82px; right:22px; width:320px; background:var(--surface);
+  border:1px solid var(--border); border-radius:14px; box-shadow:0 8px 40px rgba(0,0,0,0.6);
+  z-index:101; display:none; flex-direction:column; overflow:hidden;
+}
+.chat-modal.open { display:flex; animation:slideUp 0.22s ease; }
+@keyframes slideUp { from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)} }
+.chat-header { padding:13px 16px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; gap:9px; }
+.chat-header strong { font-size:13px; font-weight:600; color:var(--bg); }
+.chat-header span { font-size:10.5px; color:rgba(15,13,10,0.7); }
+.chat-close { margin-left:auto; cursor:pointer; font-size:16px; color:var(--bg); opacity:0.7; }
+.chat-msgs { height:220px; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.msg { max-width:88%; padding:9px 12px; border-radius:10px; font-size:12px; line-height:1.45; }
+.msg.bot { background:var(--surface2); color:var(--text); align-self:flex-start; border-radius:3px 10px 10px 10px; }
+.msg.user { background:var(--accent); color:var(--bg); align-self:flex-end; border-radius:10px 3px 10px 10px; font-weight:500; }
+.chat-input-row { padding:10px 12px; border-top:1px solid var(--border); display:flex; gap:8px; }
+.chat-input { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:7px; padding:8px 10px; color:var(--text); font-size:12px; font-family:'DM Sans',sans-serif; outline:none; }
+.chat-send { background:var(--accent); border:none; border-radius:7px; padding:8px 12px; cursor:pointer; font-size:13px; }
+.chat-suggestions { padding:0 12px 10px; display:flex; flex-wrap:wrap; gap:5px; }
+.sug-chip { background:var(--surface2); border:1px solid var(--border); color:var(--text3); font-size:10px; padding:4px 8px; border-radius:20px; cursor:pointer; transition:all 0.15s; }
+.sug-chip:hover { border-color:var(--accent); color:var(--accent); }
+
+/* Toast */
+.toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--green); color:#fff; padding:10px 20px; border-radius:8px; font-size:13px; font-weight:500; z-index:200; display:none; animation:toastIn 0.2s ease; }
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:4px; } ::-webkit-scrollbar-track { background:transparent; } ::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* invoice/bill specific */
+.inv-status-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.summary-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }
+.sum-card { background:var(--surface2); border:1px solid var(--border); border-radius:9px; padding:14px 16px; }
+.sum-card-label { font-size:10px; color:var(--text3); text-transform:uppercase; letter-spacing:0.7px; }
+.sum-card-val { font-size:22px; font-family:'Playfair Display',serif; font-weight:700; margin-top:4px; }
+
+/* Empty state */
+.empty-state { text-align:center; padding:48px 20px; color:var(--text3); }
+.empty-state .e-icon { font-size:40px; margin-bottom:12px; }
+.empty-state p { font-size:13px; }
+
+/* Report card */
+.report-card { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:16px 18px; display:flex; align-items:center; gap:14px; margin-bottom:12px; cursor:pointer; transition:border-color 0.15s; }
+.report-card:hover { border-color:rgba(232,160,69,0.3); }
+.report-icon { width:40px; height:40px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.report-name { font-size:13px; font-weight:600; color:var(--text); }
+.report-desc { font-size:11px; color:var(--text3); margin-top:2px; }
+.report-gen { margin-left:auto; background:var(--surface); border:1px solid var(--border); color:var(--accent); font-size:11px; padding:5px 12px; border-radius:6px; cursor:pointer; font-family:'DM Sans',sans-serif; white-space:nowrap; }
+.report-gen:hover { background:rgba(232,160,69,0.08); }
+
+/* Forecast */
+.forecast-bar { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+.forecast-bar:last-child { border-bottom:none; }
+.forecast-month { width:36px; font-size:11px; color:var(--text3); }
+.forecast-track { flex:1; height:24px; background:var(--surface2); border-radius:5px; overflow:hidden; position:relative; }
+.forecast-fill { height:100%; border-radius:5px; display:flex; align-items:center; padding-left:10px; font-size:10.5px; font-weight:600; color:var(--bg); min-width:60px; }
+.forecast-val { width:55px; text-align:right; font-size:11.5px; font-weight:600; color:var(--text); }
+
+/* Settings toggle */
+.toggle-row { display:flex; align-items:center; justify-content:space-between; padding:12px 18px; border-bottom:1px solid var(--border); }
+.toggle-row:last-child { border-bottom:none; }
+.toggle-info strong { font-size:13px; color:var(--text); }
+.toggle-info p { font-size:11px; color:var(--text3); margin-top:2px; }
+.toggle { position:relative; width:38px; height:21px; cursor:pointer; }
+.toggle input { opacity:0; width:0; height:0; }
+.toggle-slider { position:absolute; top:0;left:0;right:0;bottom:0; background:var(--surface2); border:1px solid var(--border); border-radius:21px; transition:0.2s; }
+.toggle-slider::before { content:''; position:absolute; width:15px; height:15px; left:2px; top:2px; background:var(--text3); border-radius:50%; transition:0.2s; }
+.toggle input:checked + .toggle-slider { background:var(--accent); border-color:var(--accent); }
+.toggle input:checked + .toggle-slider::before { transform:translateX(17px); background:#fff; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-name">🍽 RestaurantBooks</div>
+    <div class="logo-tag">Powered by hellobooks.ai</div>
+  </div>
+
+  <nav class="nav" id="nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" data-page="dashboard"><span class="nav-icon">▣</span> Dashboard</div>
+    <div class="nav-item" data-page="pl"><span class="nav-icon">📊</span> P&L Reports</div>
+
+    <div class="nav-section">Restaurant</div>
+    <div class="nav-item" data-page="daily-sales"><span class="nav-icon">🧾</span> Daily Sales Log</div>
+    <div class="nav-item" data-page="food-cost"><span class="nav-icon">🥦</span> Food Cost Tracker</div>
+    <div class="nav-item" data-page="labor"><span class="nav-icon">👨‍🍳</span> Labor & Shifts</div>
+    <div class="nav-item" data-page="vendors"><span class="nav-icon">🏪</span> Vendor Bills <span class="nav-badge">3</span></div>
+    <div class="nav-item" data-page="delivery"><span class="nav-icon">🚚</span> Delivery Revenue</div>
+
+    <div class="nav-section">Finance</div>
+    <div class="nav-item" data-page="bank"><span class="nav-icon">🏦</span> Bank & Cash</div>
+    <div class="nav-item" data-page="invoices"><span class="nav-icon">📄</span> Invoices</div>
+    <div class="nav-item" data-page="payroll"><span class="nav-icon">💸</span> Payroll</div>
+    <div class="nav-item" data-page="tax"><span class="nav-icon">📋</span> Tax & GST</div>
+
+    <div class="nav-section">AI Tools</div>
+    <div class="nav-item" data-page="insights"><span class="nav-icon">✨</span> AI Insights <span class="nav-badge green">New</span></div>
+    <div class="nav-item" data-page="forecast"><span class="nav-icon">📈</span> Forecast</div>
+    <div class="nav-item" data-page="settings"><span class="nav-icon">⚙️</span> Settings</div>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button class="ai-btn" onclick="toggleChat()">🤖 Ask AI Assistant</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="topbar-title">Restaurant Dashboard</div>
+      <div class="page-sub" id="topbar-sub">Bella Roma — Main Branch · March 2026</div>
+    </div>
+    <div class="topbar-right">
+      <div class="date-pill">📅 Mar 1 – Mar 18, 2026</div>
+      <button class="btn-add" id="topbar-action" onclick="handleTopbarAction()">+ Record Entry</button>
+    </div>
+  </div>
+
+  <div class="content-area" id="content-area">
+
+    <!-- ═══════════ DASHBOARD ═══════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="ai-banner">
+        <div class="ai-banner-icon">✨</div>
+        <div>
+          <strong>AI Insight — Food Cost Alert</strong>
+          <p>Chicken & lamb costs rose 18% vs last month. Adjust menu prices by ₹30–50 on affected dishes to protect margins.</p>
+        </div>
+        <button class="ai-banner-btn" onclick="navigate('food-cost')">Review →</button>
+      </div>
+
+      <div class="metrics-row">
+        <div class="metric-card" style="--mc:var(--green)">
+          <div class="metric-label">Total Revenue</div>
+          <div class="metric-value">₹4.82L</div>
+          <div class="metric-delta delta-up">↑ 12.4% vs last month</div>
+          <div class="metric-icon">💰</div>
+        </div>
+        <div class="metric-card" style="--mc:var(--accent)">
+          <div class="metric-label">Food Cost %</div>
+          <div class="metric-value">31.2%</div>
+          <div class="metric-delta delta-warn">↑ 3.1% above target</div>
+          <div class="metric-icon">🥩</div>
+        </div>
+        <div class="metric-card" style="--mc:var(--blue)">
+          <div class="metric-label">Labor Cost %</div>
+          <div class="metric-value">24.8%</div>
+          <div class="metric-delta delta-up">↓ 1.2% improved</div>
+          <div class="metric-icon">👥</div>
+        </div>
+        <div class="metric-card" style="--mc:var(--accent2)">
+          <div class="metric-label">Net Profit</div>
+          <div class="metric-value">₹84.6K</div>
+          <div class="metric-delta" style="color:var(--text3)">→ Margin 17.6%</div>
+          <div class="metric-icon">📈</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-head">
+            <div><div class="panel-title">Revenue by Channel</div><div class="panel-sub">Dine-in · Delivery · Catering</div></div>
+            <button class="panel-link" onclick="navigate('pl')">Full Report →</button>
+          </div>
+          <div class="chart-wrap">
+            <div class="bar-chart">
+              ${[['Sun',.55,.35,.10],['Mon',.38,.40,.08],['Tue',.45,.38,.12],['Wed',.42,.42,.05],['Thu',.50,.36,.18],['Fri',.78,.35,.22],['Sat',.90,.40,.30]].map(([d,a,b,c])=>`
+              <div class="bar-group">
+                <div class="bar-stack">
+                  <div class="bar" style="height:${a*100}%;background:var(--accent)"></div>
+                  <div class="bar" style="height:${b*100}%;background:var(--accent2)"></div>
+                  <div class="bar" style="height:${c*100}%;background:var(--blue)"></div>
+                </div>
+                <div class="bar-lbl">${d}</div>
+              </div>`).join('')}
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span> Dine-in</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--accent2)"></span> Delivery</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span> Catering</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div><div class="panel-title">Cost Breakdown</div><div class="panel-sub">This month</div></div>
+            <button class="panel-link" onclick="navigate('pl')">Details</button>
+          </div>
+          <div class="prog-row"><div class="prog-label-row"><div class="prog-name"><div class="prog-dot" style="background:var(--accent)"></div>Raw Materials</div><div><span class="prog-amount">₹1.50L</span> <span class="prog-pct">31.2%</span></div></div><div class="prog-track"><div class="prog-fill" style="width:62%;background:var(--accent)"></div></div></div>
+          <div class="prog-row"><div class="prog-label-row"><div class="prog-name"><div class="prog-dot" style="background:var(--blue)"></div>Labor</div><div><span class="prog-amount">₹1.20L</span> <span class="prog-pct">24.8%</span></div></div><div class="prog-track"><div class="prog-fill" style="width:50%;background:var(--blue)"></div></div></div>
+          <div class="prog-row"><div class="prog-label-row"><div class="prog-name"><div class="prog-dot" style="background:var(--accent2)"></div>Rent & Utilities</div><div><span class="prog-amount">₹72K</span> <span class="prog-pct">14.9%</span></div></div><div class="prog-track"><div class="prog-fill" style="width:30%;background:var(--accent2)"></div></div></div>
+          <div class="prog-row"><div class="prog-label-row"><div class="prog-name"><div class="prog-dot" style="background:var(--green)"></div>Marketing</div><div><span class="prog-amount">₹28K</span> <span class="prog-pct">5.8%</span></div></div><div class="prog-track"><div class="prog-fill" style="width:18%;background:var(--green)"></div></div></div>
+          <div class="prog-row"><div class="prog-label-row"><div class="prog-name"><div class="prog-dot" style="background:var(--purple)"></div>Other</div><div><span class="prog-amount">₹47K</span> <span class="prog-pct">9.8%</span></div></div><div class="prog-track"><div class="prog-fill" style="width:22%;background:var(--purple)"></div></div></div>
+        </div>
+      </div>
+
+      <div class="grid-equal">
+        <div class="panel">
+          <div class="panel-head">
+            <div><div class="panel-title">Recent Transactions</div><div class="panel-sub">AI auto-categorized</div></div>
+            <button class="panel-link" onclick="navigate('bank')">View All →</button>
+          </div>
+          <table><thead><tr><th>Description</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><div style="font-weight:500;color:var(--text)">Zomato Settlement<span class="ai-chip">✨AI</span></div><div style="font-size:10px;color:var(--text3)">Mar 17 · Delivery</div></td><td><span class="badge badge-amber">🚚 Delivery</span></td><td style="color:var(--green);font-weight:600">+₹18,400</td><td><span class="badge badge-green">✓ Matched</span></td></tr>
+            <tr><td><div style="font-weight:500;color:var(--text)">Raj Farms Produce<span class="ai-chip">✨AI</span></div><div style="font-size:10px;color:var(--text3)">Mar 17 · Purchase</div></td><td><span class="badge badge-amber">🥬 Raw Material</span></td><td style="color:var(--red);font-weight:600">-₹9,200</td><td><span class="badge badge-green">✓ Matched</span></td></tr>
+            <tr><td><div style="font-weight:500;color:var(--text)">LPG Cylinder ×4<span class="ai-chip">✨AI</span></div><div style="font-size:10px;color:var(--text3)">Mar 16 · Utility</div></td><td><span class="badge badge-blue">⚡ Utilities</span></td><td style="color:var(--red);font-weight:600">-₹3,800</td><td><span class="badge badge-green">✓ Matched</span></td></tr>
+            <tr><td><div style="font-weight:500;color:var(--text)">Weekend Catering</div><div style="font-size:10px;color:var(--text3)">Mar 15 · Catering</div></td><td><span class="badge badge-blue">🎉 Catering</span></td><td style="color:var(--green);font-weight:600">+₹48,000</td><td><span class="badge badge-amber">⏳ Pending</span></td></tr>
+            <tr><td><div style="font-weight:500;color:var(--text)">Staff Salary — Kitchen</div><div style="font-size:10px;color:var(--text3)">Mar 14 · Payroll</div></td><td><span class="badge badge-blue">👨‍🍳 Labor</span></td><td style="color:var(--red);font-weight:600">-₹62,000</td><td><span class="badge badge-green">✓ Matched</span></td></tr>
+          </tbody></table>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Labor by Shift</div><div class="panel-sub">This week</div></div><button class="panel-link" onclick="navigate('labor')">Manage →</button></div>
+            <div class="shift-grid">
+              <div class="shift-cell"><div class="shift-name">Breakfast</div><div class="shift-cost">₹4,200</div><div class="shift-hrs">3 staff · 18 hrs</div></div>
+              <div class="shift-cell"><div class="shift-name">Lunch</div><div class="shift-cost">₹7,800</div><div class="shift-hrs">6 staff · 24 hrs</div></div>
+              <div class="shift-cell"><div class="shift-name">Dinner</div><div class="shift-cost">₹9,100</div><div class="shift-hrs">7 staff · 28 hrs</div></div>
+            </div>
+            <div class="labor-bar-row"><div class="labor-bar-lbl">Kitchen</div><div class="labor-bar-track"><div class="labor-bar-fill" style="width:65%;background:var(--accent)"></div></div><div class="labor-bar-val">₹13.5K</div></div>
+            <div class="labor-bar-row"><div class="labor-bar-lbl">Service</div><div class="labor-bar-track"><div class="labor-bar-fill" style="width:45%;background:var(--blue)"></div></div><div class="labor-bar-val">₹9.3K</div></div>
+            <div class="labor-bar-row"><div class="labor-bar-lbl">Management</div><div class="labor-bar-track"><div class="labor-bar-fill" style="width:28%;background:var(--accent2)"></div></div><div class="labor-bar-val">₹5.8K</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Quick Actions</div></div>
+            <div class="qa-grid">
+              <div class="qa-btn" onclick="navigate('daily-sales')"><div class="qa-icon" style="background:rgba(232,160,69,0.1)">📝</div><div><div class="qa-label">Daily Sales Entry</div><div class="qa-sub">Log today's POS data</div></div></div>
+              <div class="qa-btn" onclick="navigate('vendors')"><div class="qa-icon" style="background:rgba(91,155,213,0.1)">🧾</div><div><div class="qa-label">Scan Vendor Bill</div><div class="qa-sub">AI auto-extract</div></div></div>
+              <div class="qa-btn" onclick="navigate('pl')"><div class="qa-icon" style="background:rgba(109,191,142,0.1)">📊</div><div><div class="qa-label">Weekly P&L</div><div class="qa-sub">Generate report</div></div></div>
+              <div class="qa-btn" onclick="navigate('food-cost')"><div class="qa-icon" style="background:rgba(200,90,42,0.1)">🥩</div><div><div class="qa-label">Food Cost Check</div><div class="qa-sub">vs. target analysis</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ P&L REPORTS ═══════════ -->
+    <div class="page" id="page-pl">
+      <div class="summary-cards">
+        <div class="sum-card"><div class="sum-card-label">Total Revenue</div><div class="sum-card-val" style="color:var(--green)">₹4,82,400</div></div>
+        <div class="sum-card"><div class="sum-card-label">Total Expenses</div><div class="sum-card-val" style="color:var(--red)">₹3,97,800</div></div>
+        <div class="sum-card"><div class="sum-card-label">Net Profit</div><div class="sum-card-val" style="color:var(--accent)">₹84,600</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Profit & Loss — March 2026</div><button class="panel-link">Export PDF</button></div>
+        <table><thead><tr><th>Category</th><th>This Month</th><th>Last Month</th><th>Change</th><th>% of Revenue</th></tr></thead>
+        <tbody>
+          <tr><td colspan="5" style="background:rgba(109,191,142,0.05);color:var(--green);font-weight:600;padding:8px 16px;font-size:11px;text-transform:uppercase;letter-spacing:1px">INCOME</td></tr>
+          <tr><td style="color:var(--text)">Dine-in Sales</td><td style="color:var(--green);font-weight:600">₹2,68,400</td><td>₹2,41,000</td><td class="delta-up">↑ ₹27,400</td><td>55.6%</td></tr>
+          <tr><td style="color:var(--text)">Delivery Revenue</td><td style="color:var(--green);font-weight:600">₹1,56,800</td><td>₹1,42,000</td><td class="delta-up">↑ ₹14,800</td><td>32.5%</td></tr>
+          <tr><td style="color:var(--text)">Catering & Events</td><td style="color:var(--green);font-weight:600">₹57,200</td><td>₹46,000</td><td class="delta-up">↑ ₹11,200</td><td>11.9%</td></tr>
+          <tr><td colspan="5" style="background:rgba(224,85,85,0.05);color:var(--red);font-weight:600;padding:8px 16px;font-size:11px;text-transform:uppercase;letter-spacing:1px">EXPENSES</td></tr>
+          <tr><td style="color:var(--text)">Raw Materials</td><td style="color:var(--red);font-weight:600">₹1,50,400</td><td>₹1,32,000</td><td class="delta-down">↑ ₹18,400</td><td>31.2%</td></tr>
+          <tr><td style="color:var(--text)">Labor & Payroll</td><td style="color:var(--red);font-weight:600">₹1,19,600</td><td>₹1,22,000</td><td class="delta-up">↓ ₹2,400</td><td>24.8%</td></tr>
+          <tr><td style="color:var(--text)">Rent & Utilities</td><td style="color:var(--red);font-weight:600">₹72,000</td><td>₹72,000</td><td style="color:var(--text3)">No change</td><td>14.9%</td></tr>
+          <tr><td style="color:var(--text)">Marketing</td><td style="color:var(--red);font-weight:600">₹27,800</td><td>₹24,000</td><td class="delta-down">↑ ₹3,800</td><td>5.8%</td></tr>
+          <tr><td style="color:var(--text)">Other Expenses</td><td style="color:var(--red);font-weight:600">₹28,000</td><td>₹31,000</td><td class="delta-up">↓ ₹3,000</td><td>5.8%</td></tr>
+          <tr style="background:rgba(232,160,69,0.06)"><td style="color:var(--accent);font-weight:700;font-size:14px">NET PROFIT</td><td style="color:var(--accent);font-weight:700;font-size:15px">₹84,600</td><td>₹58,000</td><td class="delta-up">↑ ₹26,600</td><td style="color:var(--accent);font-weight:600">17.6%</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══════════ DAILY SALES LOG ═══════════ -->
+    <div class="page" id="page-daily-sales">
+      <div class="ai-banner">
+        <div class="ai-banner-icon">📝</div>
+        <div><strong>Quick Sales Entry</strong><p>Log today's sales by channel. AI will auto-categorize and reconcile with your POS data.</p></div>
+      </div>
+      <div class="grid-equal">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Add Today's Sales</div></div>
+          <div class="form-grid">
+            <div class="form-group"><label>Date</label><input type="date" value="2026-03-18"></div>
+            <div class="form-group"><label>Shift</label><select><option>All Day</option><option>Breakfast</option><option>Lunch</option><option>Dinner</option></select></div>
+            <div class="form-group"><label>Dine-in Sales (₹)</label><input type="number" placeholder="0.00"></div>
+            <div class="form-group"><label>Covers (Pax Count)</label><input type="number" placeholder="0"></div>
+            <div class="form-group"><label>Zomato Settlement (₹)</label><input type="number" placeholder="0.00"></div>
+            <div class="form-group"><label>Swiggy Settlement (₹)</label><input type="number" placeholder="0.00"></div>
+            <div class="form-group"><label>Catering Revenue (₹)</label><input type="number" placeholder="0.00"></div>
+            <div class="form-group"><label>Cash in Hand (₹)</label><input type="number" placeholder="0.00"></div>
+            <div class="form-group full"><label>Notes</label><textarea rows="2" placeholder="Any special notes for today..."></textarea></div>
+          </div>
+          <div class="form-actions"><button class="btn-save" onclick="showToast('Sales entry saved!')">Save Entry</button><button class="btn-cancel">Clear</button></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Recent Sales Log</div><div class="panel-sub">Last 7 days</div></div>
+          <table><thead><tr><th>Date</th><th>Dine-in</th><th>Delivery</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><td>Mar 17</td><td style="color:var(--green)">₹28,400</td><td>₹18,600</td><td style="color:var(--text);font-weight:600">₹47,000</td></tr>
+            <tr><td>Mar 16</td><td style="color:var(--green)">₹22,100</td><td>₹16,800</td><td style="color:var(--text);font-weight:600">₹38,900</td></tr>
+            <tr><td>Mar 15 Sat</td><td style="color:var(--green)">₹41,800</td><td>₹21,200</td><td style="color:var(--text);font-weight:600">₹63,000</td></tr>
+            <tr><td>Mar 14 Fri</td><td style="color:var(--green)">₹38,600</td><td>₹19,400</td><td style="color:var(--text);font-weight:600">₹58,000</td></tr>
+            <tr><td>Mar 13</td><td style="color:var(--green)">₹19,200</td><td>₹14,600</td><td style="color:var(--text);font-weight:600">₹33,800</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ FOOD COST TRACKER ═══════════ -->
+    <div class="page" id="page-food-cost">
+      <div class="metrics-row">
+        <div class="metric-card" style="--mc:var(--accent)"><div class="metric-label">Food Cost Ratio</div><div class="metric-value" style="color:var(--accent)">31.2%</div><div class="metric-delta delta-warn">↑ 3.1% above target (28%)</div></div>
+        <div class="metric-card" style="--mc:var(--red)"><div class="metric-label">Total Raw Material</div><div class="metric-value">₹1.50L</div><div class="metric-delta delta-down">↑ ₹18K vs last month</div></div>
+        <div class="metric-card" style="--mc:var(--red)"><div class="metric-label">Waste Losses</div><div class="metric-value" style="color:var(--red)">₹12,400</div><div class="metric-delta delta-down">↑ 22% — action needed</div></div>
+        <div class="metric-card" style="--mc:var(--green)"><div class="metric-label">AI Projected Savings</div><div class="metric-value" style="color:var(--green)">₹24,000</div><div class="metric-delta delta-up">Optimizations found</div></div>
+      </div>
+      <div class="grid-equal">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Ingredient Cost vs Target</div><span class="ai-chip">✨ AI Tracked</span></div>
+          <table><thead><tr><th>Ingredient</th><th>This Month</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><div style="color:var(--text);font-weight:500">Chicken & Poultry</div><div class="prog-track" style="margin-top:5px"><div class="prog-fill" style="width:72%;background:var(--red)"></div></div></td><td>₹38,200</td><td><span class="badge badge-red">↑ OVER</span></td></tr>
+            <tr><td><div style="color:var(--text);font-weight:500">Fresh Vegetables</div><div class="prog-track" style="margin-top:5px"><div class="prog-fill" style="width:40%;background:var(--green)"></div></div></td><td>₹22,800</td><td><span class="badge badge-green">✓ On Target</span></td></tr>
+            <tr><td><div style="color:var(--text);font-weight:500">Dairy & Paneer</div><div class="prog-track" style="margin-top:5px"><div class="prog-fill" style="width:55%;background:var(--accent)"></div></div></td><td>₹18,400</td><td><span class="badge badge-amber">⚠ Watch</span></td></tr>
+            <tr><td><div style="color:var(--text);font-weight:500">Rice & Grains</div><div class="prog-track" style="margin-top:5px"><div class="prog-fill" style="width:30%;background:var(--green)"></div></div></td><td>₹14,600</td><td><span class="badge badge-green">✓ On Target</span></td></tr>
+            <tr><td><div style="color:var(--text);font-weight:500">Lamb & Mutton</div><div class="prog-track" style="margin-top:5px"><div class="prog-fill" style="width:80%;background:var(--red)"></div></div></td><td>₹29,800</td><td><span class="badge badge-red">↑ OVER</span></td></tr>
+            <tr><td><div style="color:var(--text);font-weight:500">Cooking Oil</div><div class="prog-track" style="margin-top:5px"><div class="prog-fill" style="width:28%;background:var(--green)"></div></div></td><td>₹8,200</td><td><span class="badge badge-green">✓ On Target</span></td></tr>
+          </tbody></table>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">AI Cost Recommendations</div><span class="ai-chip">✨ 4 Actions</span></div>
+            <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;">
+              <div style="background:rgba(232,160,69,0.07);border:1px solid rgba(232,160,69,0.15);border-radius:8px;padding:11px 13px;">
+                <div style="font-size:11.5px;color:var(--text2);line-height:1.5">→ Substitute lamb in Tuesday biryani with chicken — saves ~<strong style="color:var(--accent)">₹6,200/week</strong></div>
+              </div>
+              <div style="background:rgba(109,191,142,0.07);border:1px solid rgba(109,191,142,0.15);border-radius:8px;padding:11px 13px;">
+                <div style="font-size:11.5px;color:var(--text2);line-height:1.5">→ Raj Farms offers 12% bulk discount above ₹25K order — consolidate weekly orders to save <strong style="color:var(--green)">₹2,730/week</strong></div>
+              </div>
+              <div style="background:rgba(91,155,213,0.07);border:1px solid rgba(91,155,213,0.15);border-radius:8px;padding:11px 13px;">
+                <div style="font-size:11.5px;color:var(--text2);line-height:1.5">→ Pre-order paneer Thursdays to avoid Friday premium pricing — saves ~<strong style="color:var(--blue)">₹1,800/week</strong></div>
+              </div>
+              <div style="background:rgba(224,85,85,0.07);border:1px solid rgba(224,85,85,0.15);border-radius:8px;padding:11px 13px;">
+                <div style="font-size:11.5px;color:var(--text2);line-height:1.5">→ Predicted chicken price rise next week (+8%). <strong style="color:var(--red)">Stock up today.</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Waste Tracking</div><span class="badge badge-red">₹12,400 lost</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)">
+              <div style="background:var(--surface);padding:13px 14px"><div style="font-size:12.5px;font-weight:500;color:var(--text)">Bread & Rotis</div><div style="font-size:22px;font-family:'Playfair Display',serif;color:var(--red);margin:4px 0">₹3,800</div><div style="font-size:10px;color:var(--text3)">28 kg · Reduce post-8pm batch</div></div>
+              <div style="background:var(--surface);padding:13px 14px"><div style="font-size:12.5px;font-weight:500;color:var(--text)">Salad Greens</div><div style="font-size:22px;font-family:'Playfair Display',serif;color:var(--red);margin:4px 0">₹2,400</div><div style="font-size:10px;color:var(--text3)">12 kg · Order 3×/week</div></div>
+              <div style="background:var(--surface);padding:13px 14px"><div style="font-size:12.5px;font-weight:500;color:var(--text)">Cooked Gravy</div><div style="font-size:22px;font-family:'Playfair Display',serif;color:var(--red);margin:4px 0">₹4,200</div><div style="font-size:10px;color:var(--text3)">18 kg · Reduce slow-day prep 15%</div></div>
+              <div style="background:var(--surface);padding:13px 14px"><div style="font-size:12.5px;font-weight:500;color:var(--text)">Desserts</div><div style="font-size:22px;font-family:'Playfair Display',serif;color:var(--red);margin:4px 0">₹2,000</div><div style="font-size:10px;color:var(--text3)">6 kg · Make-to-order weekdays</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ LABOR & SHIFTS ═══════════ -->
+    <div class="page" id="page-labor">
+      <div class="metrics-row" style="grid-template-columns:repeat(3,1fr)">
+        <div class="metric-card" style="--mc:var(--blue)"><div class="metric-label">Total Labor Cost</div><div class="metric-value">₹1.20L</div><div class="metric-delta delta-up">↓ 1.2% vs last month</div></div>
+        <div class="metric-card" style="--mc:var(--accent)"><div class="metric-label">Labor Cost %</div><div class="metric-value">24.8%</div><div class="metric-delta delta-up">✓ Under 28% target</div></div>
+        <div class="metric-card" style="--mc:var(--green)"><div class="metric-label">Total Staff Hours</div><div class="metric-value">1,240</div><div class="metric-delta" style="color:var(--text3)">→ 18 staff this month</div></div>
+      </div>
+      <div class="grid-equal">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Shift Cost Breakdown</div><div class="panel-sub">This week</div></div>
+          <div class="shift-grid">
+            <div class="shift-cell"><div class="shift-name">Breakfast</div><div class="shift-cost">₹4,200</div><div class="shift-hrs">3 staff · 18 hrs</div></div>
+            <div class="shift-cell"><div class="shift-name">Lunch</div><div class="shift-cost">₹7,800</div><div class="shift-hrs">6 staff · 24 hrs</div></div>
+            <div class="shift-cell"><div class="shift-name">Dinner</div><div class="shift-cost">₹9,100</div><div class="shift-hrs">7 staff · 28 hrs</div></div>
+          </div>
+          <div class="labor-bar-row"><div class="labor-bar-lbl">Kitchen</div><div class="labor-bar-track"><div class="labor-bar-fill" style="width:65%;background:var(--accent)"></div></div><div class="labor-bar-val">₹13.5K</div></div>
+          <div class="labor-bar-row"><div class="labor-bar-lbl">Service</div><div class="labor-bar-track"><div class="labor-bar-fill" style="width:45%;background:var(--blue)"></div></div><div class="labor-bar-val">₹9.3K</div></div>
+          <div class="labor-bar-row"><div class="labor-bar-lbl">Management</div><div class="labor-bar-track"><div class="labor-bar-fill" style="width:28%;background:var(--accent2)"></div></div><div class="labor-bar-val">₹5.8K</div></div>
+          <div class="labor-bar-row"><div class="labor-bar-lbl">Cleaning</div><div class="labor-bar-track"><div class="labor-bar-fill" style="width:18%;background:var(--purple)"></div></div><div class="labor-bar-val">₹3.7K</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Log Staff Hours</div></div>
+          <div class="form-grid">
+            <div class="form-group"><label>Date</label><input type="date" value="2026-03-18"></div>
+            <div class="form-group"><label>Shift</label><select><option>Breakfast (7–11am)</option><option>Lunch (11am–4pm)</option><option>Dinner (4–11pm)</option></select></div>
+            <div class="form-group"><label>Staff Count</label><input type="number" placeholder="0"></div>
+            <div class="form-group"><label>Total Hours</label><input type="number" placeholder="0"></div>
+            <div class="form-group"><label>Department</label><select><option>Kitchen</option><option>Service</option><option>Management</option><option>Cleaning</option></select></div>
+            <div class="form-group"><label>Total Cost (₹)</label><input type="number" placeholder="0.00"></div>
+          </div>
+          <div class="form-actions"><button class="btn-save" onclick="showToast('Shift hours logged!')">Log Hours</button><button class="btn-cancel">Clear</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ VENDOR BILLS ═══════════ -->
+    <div class="page" id="page-vendors">
+      <div class="ai-banner">
+        <div class="ai-banner-icon">📸</div>
+        <div><strong>Bill OCR Scanner</strong><p>Take a photo of any vendor invoice — AI will extract vendor name, items, GST, and amount automatically.</p></div>
+        <button class="ai-banner-btn" onclick="showToast('Camera scanning... (demo)')">Scan Bill</button>
+      </div>
+      <div class="summary-cards">
+        <div class="sum-card"><div class="sum-card-label">Pending Bills</div><div class="sum-card-val" style="color:var(--red)">₹48,200</div></div>
+        <div class="sum-card"><div class="sum-card-label">Paid This Month</div><div class="sum-card-val" style="color:var(--green)">₹1,02,400</div></div>
+        <div class="sum-card"><div class="sum-card-label">Overdue</div><div class="sum-card-val" style="color:var(--red)">₹12,800</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Vendor Bills</div><button class="panel-link" onclick="showToast('New bill form opened!')">+ Add Bill</button></div>
+        <table><thead><tr><th>Vendor</th><th>Category</th><th>Bill Date</th><th>Amount</th><th>GST</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--text);font-weight:500">Raj Farms Produce</td><td><span class="badge badge-amber">🥬 Vegetables</span></td><td>Mar 17</td><td style="font-weight:600">₹22,800</td><td>5%</td><td><span class="badge badge-amber">⏳ Due Mar 20</span></td></tr>
+          <tr><td style="color:var(--text);font-weight:500">Metro Cash & Carry</td><td><span class="badge badge-blue">🥩 Meat & Poultry</span></td><td>Mar 16</td><td style="font-weight:600">₹38,200</td><td>5%</td><td><span class="badge badge-red">⚠ Overdue</span></td></tr>
+          <tr><td style="color:var(--text);font-weight:500">Amul Distributor</td><td><span class="badge badge-blue">🥛 Dairy</span></td><td>Mar 15</td><td style="font-weight:600">₹12,400</td><td>12%</td><td><span class="badge badge-green">✓ Paid</span></td></tr>
+          <tr><td style="color:var(--text);font-weight:500">Indane LPG Agency</td><td><span class="badge badge-purple">⚡ Utilities</span></td><td>Mar 14</td><td style="font-weight:600">₹3,800</td><td>Nil</td><td><span class="badge badge-green">✓ Paid</span></td></tr>
+          <tr><td style="color:var(--text);font-weight:500">Spice World Exports</td><td><span class="badge badge-amber">🌶 Spices</span></td><td>Mar 12</td><td style="font-weight:600">₹8,600</td><td>5%</td><td><span class="badge badge-green">✓ Paid</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══════════ DELIVERY REVENUE ═══════════ -->
+    <div class="page" id="page-delivery">
+      <div class="metrics-row">
+        <div class="metric-card" style="--mc:var(--red)"><div class="metric-label">Zomato Revenue</div><div class="metric-value">₹88,400</div><div class="metric-delta delta-up">↑ 8.2%</div></div>
+        <div class="metric-card" style="--mc:var(--orange,#f97316)"><div class="metric-label">Swiggy Revenue</div><div class="metric-value">₹68,400</div><div class="metric-delta delta-up">↑ 5.4%</div></div>
+        <div class="metric-card" style="--mc:var(--red)"><div class="metric-label">Commissions Paid</div><div class="metric-value">₹28,600</div><div class="metric-delta delta-down">18.3% of delivery</div></div>
+        <div class="metric-card" style="--mc:var(--green)"><div class="metric-label">Net Delivery Income</div><div class="metric-value">₹1,28,200</div><div class="metric-delta delta-up">↑ 7.1%</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Platform Settlements</div><div class="panel-sub">AI-reconciled from platform payouts</div></div>
+        <table><thead><tr><th>Date</th><th>Platform</th><th>Orders</th><th>Gross</th><th>Commission</th><th>Net Received</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Mar 17</td><td>Zomato</td><td>47</td><td>₹22,100</td><td style="color:var(--red)">-₹3,978</td><td style="color:var(--green);font-weight:600">₹18,122</td><td><span class="badge badge-green">✓ Credited</span></td></tr>
+          <tr><td>Mar 17</td><td>Swiggy</td><td>32</td><td>₹15,800</td><td style="color:var(--red)">-₹2,844</td><td style="color:var(--green);font-weight:600">₹12,956</td><td><span class="badge badge-green">✓ Credited</span></td></tr>
+          <tr><td>Mar 15</td><td>Zomato</td><td>61</td><td>₹28,400</td><td style="color:var(--red)">-₹5,112</td><td style="color:var(--green);font-weight:600">₹23,288</td><td><span class="badge badge-green">✓ Credited</span></td></tr>
+          <tr><td>Mar 14</td><td>Swiggy</td><td>28</td><td>₹13,200</td><td style="color:var(--red)">-₹2,376</td><td style="color:var(--green);font-weight:600">₹10,824</td><td><span class="badge badge-amber">⏳ Pending</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══════════ BANK & CASH ═══════════ -->
+    <div class="page" id="page-bank">
+      <div class="summary-cards">
+        <div class="sum-card"><div class="sum-card-label">Bank Balance</div><div class="sum-card-val" style="color:var(--green)">₹2,14,800</div></div>
+        <div class="sum-card"><div class="sum-card-label">Cash in Hand</div><div class="sum-card-val">₹18,400</div></div>
+        <div class="sum-card"><div class="sum-card-label">Unreconciled</div><div class="sum-card-val" style="color:var(--accent)">4 entries</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Bank Transactions</div><span class="ai-chip">✨ AI Categorized</span></div>
+        <table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Debit</th><th>Credit</th><th>Balance</th></tr></thead>
+        <tbody>
+          <tr><td>Mar 17</td><td style="color:var(--text)">NEFT — Zomato Payments</td><td><span class="badge badge-amber">Delivery</span></td><td>—</td><td style="color:var(--green);font-weight:600">+₹18,122</td><td>₹2,14,800</td></tr>
+          <tr><td>Mar 17</td><td style="color:var(--text)">UPI — Raj Farms</td><td><span class="badge badge-amber">Raw Material</span></td><td style="color:var(--red);font-weight:600">-₹9,200</td><td>—</td><td>₹1,96,678</td></tr>
+          <tr><td>Mar 16</td><td style="color:var(--text)">IMPS — Indane LPG</td><td><span class="badge badge-blue">Utilities</span></td><td style="color:var(--red);font-weight:600">-₹3,800</td><td>—</td><td>₹2,05,878</td></tr>
+          <tr><td>Mar 15</td><td style="color:var(--text)">Cash Deposit — Weekend</td><td><span class="badge badge-green">Dine-in</span></td><td>—</td><td style="color:var(--green);font-weight:600">+₹41,800</td><td>₹2,09,678</td></tr>
+          <tr><td>Mar 14</td><td style="color:var(--text)">NEFT — Staff Salaries</td><td><span class="badge badge-blue">Payroll</span></td><td style="color:var(--red);font-weight:600">-₹62,000</td><td>—</td><td>₹1,67,878</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══════════ INVOICES ═══════════ -->
+    <div class="page" id="page-invoices">
+      <div class="summary-cards">
+        <div class="sum-card"><div class="sum-card-label">Draft</div><div class="sum-card-val">2</div></div>
+        <div class="sum-card"><div class="sum-card-label">Unpaid</div><div class="sum-card-val" style="color:var(--accent)">₹1,14,000</div></div>
+        <div class="sum-card"><div class="sum-card-label">Paid This Month</div><div class="sum-card-val" style="color:var(--green)">₹57,200</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Catering Invoices</div><button class="panel-link" onclick="showToast('New invoice created!')">+ New Invoice</button></div>
+        <table><thead><tr><th>Invoice #</th><th>Client</th><th>Event</th><th>Amount</th><th>Due Date</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--accent)">#INV-2026-018</td><td style="color:var(--text)">Sharma Wedding</td><td>Reception · 200 pax</td><td style="font-weight:600">₹78,000</td><td>Mar 25</td><td><span class="badge badge-amber">⏳ Unpaid</span></td></tr>
+          <tr><td style="color:var(--accent)">#INV-2026-017</td><td style="color:var(--text)">TechCorp Ltd</td><td>Corporate Lunch · 80 pax</td><td style="font-weight:600">₹36,000</td><td>Mar 20</td><td><span class="badge badge-amber">⏳ Unpaid</span></td></tr>
+          <tr><td style="color:var(--accent)">#INV-2026-014</td><td style="color:var(--text)">Gupta Birthday</td><td>Party · 50 pax</td><td style="font-weight:600">₹28,000</td><td>Mar 10</td><td><span class="badge badge-green">✓ Paid</span></td></tr>
+          <tr><td style="color:var(--accent)">#INV-2026-012</td><td style="color:var(--text)">City Club</td><td>Monthly Catering</td><td style="font-weight:600">₹29,200</td><td>Mar 05</td><td><span class="badge badge-green">✓ Paid</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══════════ PAYROLL ═══════════ -->
+    <div class="page" id="page-payroll">
+      <div class="summary-cards">
+        <div class="sum-card"><div class="sum-card-label">Monthly Payroll</div><div class="sum-card-val">₹1,19,600</div></div>
+        <div class="sum-card"><div class="sum-card-label">Staff Count</div><div class="sum-card-val">18</div></div>
+        <div class="sum-card"><div class="sum-card-label">PF & ESI</div><div class="sum-card-val" style="color:var(--accent)">₹18,400</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Staff Payroll — March 2026</div><button class="panel-link" onclick="showToast('Payroll processed!')">Process Payroll</button></div>
+        <table><thead><tr><th>Name</th><th>Role</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Net Pay</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--text)">Ramesh Kumar</td><td>Head Chef</td><td>₹22,000</td><td>₹3,000</td><td>₹2,500</td><td style="color:var(--green);font-weight:600">₹22,500</td><td><span class="badge badge-green">✓ Paid</span></td></tr>
+          <tr><td style="color:var(--text)">Priya Singh</td><td>Sous Chef</td><td>₹16,000</td><td>₹2,000</td><td>₹1,800</td><td style="color:var(--green);font-weight:600">₹16,200</td><td><span class="badge badge-green">✓ Paid</span></td></tr>
+          <tr><td style="color:var(--text)">Mohan Das</td><td>Waiter</td><td>₹10,000</td><td>₹1,500</td><td>₹1,150</td><td style="color:var(--green);font-weight:600">₹10,350</td><td><span class="badge badge-amber">⏳ Pending</span></td></tr>
+          <tr><td style="color:var(--text)">Sunita Devi</td><td>Cashier</td><td>₹12,000</td><td>₹1,800</td><td>₹1,380</td><td style="color:var(--green);font-weight:600">₹12,420</td><td><span class="badge badge-amber">⏳ Pending</span></td></tr>
+          <tr><td style="color:var(--text)">Vikram Sharma</td><td>Kitchen Helper</td><td>₹8,000</td><td>₹800</td><td>₹880</td><td style="color:var(--green);font-weight:600">₹7,920</td><td><span class="badge badge-green">✓ Paid</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══════════ TAX & GST ═══════════ -->
+    <div class="page" id="page-tax">
+      <div class="metrics-row" style="grid-template-columns:repeat(3,1fr)">
+        <div class="metric-card" style="--mc:var(--accent)"><div class="metric-label">GST Collected</div><div class="metric-value">₹24,120</div><div class="metric-delta delta-up">Input Tax Credit: ₹7,840</div></div>
+        <div class="metric-card" style="--mc:var(--red)"><div class="metric-label">GST Payable</div><div class="metric-value">₹16,280</div><div class="metric-delta delta-warn">Due by Mar 20</div></div>
+        <div class="metric-card" style="--mc:var(--green)"><div class="metric-label">TDS Deducted</div><div class="metric-value">₹4,800</div><div class="metric-delta delta-up">Filed for Feb</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">GST Summary — March 2026</div><button class="panel-link" onclick="showToast('GST report exported!')">Export GSTR-1</button></div>
+        <table><thead><tr><th>HSN/SAC</th><th>Description</th><th>GST Rate</th><th>Taxable Value</th><th>CGST</th><th>SGST</th><th>Total GST</th></tr></thead>
+        <tbody>
+          <tr><td>996331</td><td style="color:var(--text)">Restaurant Services (AC)</td><td>5%</td><td>₹3,62,400</td><td>₹9,060</td><td>₹9,060</td><td style="font-weight:600">₹18,120</td></tr>
+          <tr><td>996331</td><td style="color:var(--text)">Catering Services</td><td>18%</td><td>₹57,200</td><td>₹5,148</td><td>₹5,148</td><td style="font-weight:600">₹10,296</td></tr>
+          <tr><td>—</td><td style="color:var(--text)">Input Tax Credit</td><td>—</td><td>—</td><td>—</td><td>—</td><td style="color:var(--green);font-weight:600">-₹7,840</td></tr>
+          <tr style="background:rgba(232,160,69,0.05)"><td colspan="6" style="color:var(--accent);font-weight:700">Net GST Payable</td><td style="color:var(--accent);font-weight:700;font-size:14px">₹20,576</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ═══════════ AI INSIGHTS ═══════════ -->
+    <div class="page" id="page-insights">
+      <div class="ai-banner">
+        <div class="ai-banner-icon">✨</div>
+        <div><strong>AI Insights Engine — Active</strong><p>Analyzing your last 90 days of data. 6 new insights ready for review.</p></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        ${[
+          {c:'red',icon:'🚨',t:'Food Cost Emergency',b:'Your food cost hit 31.2% this month — 3.1% above your 28% target. Primary drivers: chicken (+18%) and lamb (+22%). Estimated monthly loss vs. target: ₹14,900.', action:'Review Food Cost'},
+          {c:'accent',icon:'⚠️',t:'Delivery Commission Drain',b:'Zomato & Swiggy commissions totaled ₹28,600 this month (18.3% of delivery revenue). Industry average is 15–17%. Renegotiate your contract or switch high-volume items to dine-in promotions.', action:'View Delivery'},
+          {c:'green',icon:'💡',t:'Friday Peak Opportunity',b:'Your Friday & Saturday dine-in revenue is 65% higher than weekdays but labor cost stays the same. Consider a higher-margin special menu on weekends to capitalize on demand.', action:'View P&L'},
+          {c:'blue',icon:'📈',t:'Catering Growth Signal',b:'Catering revenue grew 24% this month. You\'ve had 4 event bookings. With proper invoicing follow-up, ₹48,000 is still pending collection from active clients.', action:'View Invoices'},
+          {c:'purple',icon:'🔮',t:'Next Month Forecast',b:'Based on current trends, April revenue is projected at ₹5.1L–₹5.4L (+6–12%). Raw material costs expected to rise 5–8% due to seasonal price changes. Book vendor contracts now.', action:'View Forecast'},
+          {c:'green',icon:'✅',t:'Labor Efficiency Win',b:'Your labor cost % dropped from 26% to 24.8% this month after shift optimization. The breakfast team reduction saved ₹4,200/week. Replicate this model for slow Tuesday lunches.', action:'View Labor'},
+        ].map(({c,icon,t,b,action})=>`
+          <div style="background:var(--surface);border:1px solid rgba(var(--${c}),0.2);border-left:3px solid var(--${c});border-radius:10px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start" class="panel">
+            <div style="font-size:22px;flex-shrink:0">${icon}</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px">${t}</div>
+              <div style="font-size:12px;color:var(--text2);line-height:1.5">${b}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- ═══════════ FORECAST ═══════════ -->
+    <div class="page" id="page-forecast">
+      <div class="ai-banner">
+        <div class="ai-banner-icon">📈</div>
+        <div><strong>AI Revenue Forecast</strong><p>Predictions based on 90 days of historical data, seasonal patterns, and market trends.</p></div>
+      </div>
+      <div class="grid-equal">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Revenue Forecast — Next 6 Months</div></div>
+          <div style="padding:18px;">
+            ${[['Apr','5.20L',78,var_='var(--green)'],['May','5.48L',82,'var(--green)'],['Jun','4.90L',73,'var(--accent)'],['Jul','4.60L',69,'var(--accent)'],['Aug','5.10L',76,'var(--blue)'],['Sep','5.80L',87,'var(--green)']].map(([m,v,w,col])=>`
+            <div class="forecast-bar">
+              <div class="forecast-month">${m}</div>
+              <div class="forecast-track"><div class="forecast-fill" style="width:${w}%;background:${col}">₹${v}</div></div>
+              <div class="forecast-val">₹${v}</div>
+            </div>`).join('')}
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Cost Forecast</div><div class="panel-sub">AI predicted changes</div></div>
+          <table><thead><tr><th>Category</th><th>Apr Forecast</th><th>Change</th></tr></thead>
+          <tbody>
+            <tr><td style="color:var(--text)">Raw Materials</td><td>₹1.62L</td><td class="delta-down">↑ +8% (seasonal)</td></tr>
+            <tr><td style="color:var(--text)">Labor</td><td>₹1.21L</td><td style="color:var(--text3)">→ Stable</td></tr>
+            <tr><td style="color:var(--text)">Rent & Utilities</td><td>₹74K</td><td class="delta-down">↑ +2.8%</td></tr>
+            <tr><td style="color:var(--text)">Delivery Commissions</td><td>₹30K</td><td class="delta-down">↑ +4.9%</td></tr>
+            <tr><td style="color:var(--text)">Marketing</td><td>₹28K</td><td class="delta-up">↓ -0.7%</td></tr>
+            <tr style="background:rgba(232,160,69,0.05)"><td style="color:var(--accent);font-weight:600">Net Profit</td><td style="color:var(--accent);font-weight:600">₹88K</td><td class="delta-up">↑ +4.1%</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SETTINGS ═══════════ -->
+    <div class="page" id="page-settings">
+      <div class="grid-equal">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Restaurant Profile</div></div>
+          <div class="form-grid">
+            <div class="form-group full"><label>Restaurant Name</label><input type="text" value="Bella Roma Restaurant"></div>
+            <div class="form-group"><label>GSTIN</label><input type="text" value="29ABCDE1234F1Z5"></div>
+            <div class="form-group"><label>FSSAI Number</label><input type="text" value="10020022001234"></div>
+            <div class="form-group"><label>Food Cost Target %</label><input type="number" value="28"></div>
+            <div class="form-group"><label>Labor Cost Target %</label><input type="number" value="26"></div>
+            <div class="form-group"><label>Financial Year Start</label><select><option>April (India)</option><option>January</option></select></div>
+            <div class="form-group full"><label>Address</label><textarea rows="2" value="123, MG Road, Bengaluru — 560001"></textarea></div>
+          </div>
+          <div class="form-actions"><button class="btn-save" onclick="showToast('Settings saved!')">Save Changes</button></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">AI & Automation Settings</div></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Auto-categorize Transactions</strong><p>AI tags every bank entry automatically</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Weekly P&L Email</strong><p>Auto-email every Monday at 8am</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Food Cost Alerts</strong><p>Alert when food cost % exceeds target</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Vendor Bill OCR</strong><p>Auto-extract data from bill photos</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Anomaly Detection</strong><p>Flag unusual spend patterns</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Daily SMS Summary</strong><p>Send daily P&L SMS to owner</p></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Delivery Auto-Reconcile</strong><p>Match Zomato/Swiggy payouts automatically</p></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content-area -->
+</main>
+
+<!-- AI CHAT FLOAT -->
+<div class="chat-float" id="chat-float" onclick="toggleChat()" title="Ask AI">🤖</div>
+
+<div class="chat-modal" id="chat-modal">
+  <div class="chat-header">
+    <span style="font-size:18px">🤖</span>
+    <div><strong>AI Assistant</strong><br><span>RestaurantBooks AI</span></div>
+    <span class="chat-close" onclick="toggleChat()">✕</span>
+  </div>
+  <div class="chat-msgs" id="chat-msgs">
+    <div class="msg bot">Hi! I'm your restaurant accounting AI. Ask me anything — like "what's my food cost this week?" or "show me unpaid invoices".</div>
+  </div>
+  <div class="chat-suggestions" id="chat-sugs">
+    <span class="sug-chip" onclick="sendSuggestion(this)">Food cost this week?</span>
+    <span class="sug-chip" onclick="sendSuggestion(this)">Unpaid invoices?</span>
+    <span class="sug-chip" onclick="sendSuggestion(this)">Best day for revenue?</span>
+    <span class="sug-chip" onclick="sendSuggestion(this)">Zomato commission?</span>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chat-input" placeholder="Ask anything about your accounts..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── PAGE META ──
+const pageMeta = {
+  'dashboard':    { title:'Restaurant Dashboard',      sub:'Bella Roma — Main Branch · March 2026', action:'+ Record Entry' },
+  'pl':           { title:'P&L Reports',               sub:'Profit & Loss · March 2026', action:'Export PDF' },
+  'daily-sales':  { title:'Daily Sales Log',           sub:'Log POS data by channel and shift', action:'+ New Entry' },
+  'food-cost':    { title:'Food Cost Tracker',         sub:'Ingredient costs vs. target · March 2026', action:'+ Add Purchase' },
+  'labor':        { title:'Labor & Shifts',            sub:'Staff hours and shift cost tracking', action:'+ Log Hours' },
+  'vendors':      { title:'Vendor Bills',              sub:'3 pending bills · ₹48,200 due', action:'+ Add Bill' },
+  'delivery':     { title:'Delivery Revenue',          sub:'Zomato & Swiggy settlements · March 2026', action:'Sync Platforms' },
+  'bank':         { title:'Bank & Cash',               sub:'Balance ₹2,14,800 · 4 unreconciled', action:'+ Add Transaction' },
+  'invoices':     { title:'Invoices',                  sub:'Catering & events invoicing', action:'+ New Invoice' },
+  'payroll':      { title:'Payroll',                   sub:'18 staff · March 2026', action:'Process Payroll' },
+  'tax':          { title:'Tax & GST',                 sub:'GSTR-1 due Mar 20 · ₹20,576 payable', action:'File GSTR-1' },
+  'insights':     { title:'AI Insights',               sub:'6 new insights from 90-day analysis', action:'Refresh Insights' },
+  'forecast':     { title:'Revenue Forecast',          sub:'AI-powered 6-month projection', action:'Download Report' },
+  'settings':     { title:'Settings',                  sub:'Restaurant profile & AI preferences', action:'Save Changes' },
+};
+
+// ── NAVIGATE ──
+function navigate(pageId) {
+  // deactivate all nav items
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  // activate matching nav item
+  const navEl = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+  if (navEl) navEl.classList.add('active');
+
+  // hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  // show target page
+  const page = document.getElementById('page-' + pageId);
+  if (page) page.classList.add('active');
+
+  // update topbar
+  const meta = pageMeta[pageId] || {};
+  document.getElementById('topbar-title').textContent = meta.title || pageId;
+  document.getElementById('topbar-sub').textContent = meta.sub || '';
+  document.getElementById('topbar-action').textContent = meta.action || '+ Add';
+
+  // scroll to top
+  document.getElementById('content-area').scrollTop = 0;
+}
+
+// ── NAV CLICK ──
+document.getElementById('nav').addEventListener('click', function(e) {
+  const item = e.target.closest('.nav-item');
+  if (item && item.dataset.page) navigate(item.dataset.page);
+});
+
+// ── TOPBAR ACTION ──
+function handleTopbarAction() {
+  const activeNav = document.querySelector('.nav-item.active');
+  const page = activeNav ? activeNav.dataset.page : 'dashboard';
+  const actions = {
+    'dashboard':   () => navigate('daily-sales'),
+    'pl':          () => showToast('P&L report exported as PDF!'),
+    'daily-sales': () => showToast('New sales entry form ready!'),
+    'food-cost':   () => showToast('Add purchase entry opened!'),
+    'labor':       () => showToast('Log hours form ready!'),
+    'vendors':     () => showToast('New bill form opened!'),
+    'delivery':    () => showToast('Syncing platforms... (demo)'),
+    'bank':        () => showToast('New transaction form opened!'),
+    'invoices':    () => showToast('New invoice created!'),
+    'payroll':     () => showToast('Payroll processing... done!'),
+    'tax':         () => showToast('GSTR-1 filed successfully! (demo)'),
+    'insights':    () => showToast('Insights refreshed!'),
+    'forecast':    () => showToast('Forecast report downloaded!'),
+    'settings':    () => showToast('Settings saved!'),
+  };
+  (actions[page] || (() => showToast('Action triggered!')))();
+}
+
+// ── TOAST ──
+function showToast(msg, duration = 2800) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.style.display = 'none', duration);
+}
+
+// ── AI CHAT ──
+let chatOpen = false;
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chat-modal').classList.toggle('open', chatOpen);
+  if (chatOpen) document.getElementById('chat-input').focus();
+}
+
+const aiReplies = {
+  'food cost': 'Your food cost this week is <strong>31.2%</strong> — 3.1% above your 28% target. Main culprits: chicken (+18%) and lamb (+22%). I recommend substituting lamb in Tuesday biryani to save ~₹6,200/week.',
+  'invoice': 'You have <strong>2 unpaid invoices</strong> totaling ₹1,14,000. Sharma Wedding (₹78,000) is due Mar 25 and TechCorp Ltd (₹36,000) is due Mar 20.',
+  'revenue': 'Best revenue day this month was <strong>Saturday Mar 15</strong> at ₹63,000 total (₹41,800 dine-in + ₹21,200 delivery). Fridays and Saturdays average 65% more than weekdays.',
+  'zomato': 'Zomato charged <strong>₹3,978 commission</strong> on your last settlement (18% rate). This month total Zomato commissions: ₹16,400. Consider negotiating the rate — your volume qualifies for a 15% bracket.',
+  'profit': 'This month net profit is <strong>₹84,600</strong> — a 17.6% margin and ₹26,600 better than last month! Great improvement on labor cost (-1.2%). Food cost is still the main pressure point.',
+  'vendor': 'You have <strong>3 pending vendor bills</strong> worth ₹48,200. Metro Cash & Carry (₹38,200) is overdue — I recommend clearing it today to maintain your 30-day credit terms.',
+  'gst': 'Your GST payable for March is <strong>₹20,576</strong>, due by March 20. Input tax credit of ₹7,840 has already been applied. I can generate your GSTR-1 report — want me to?',
+  'salary': 'This month\'s payroll is <strong>₹1,19,600</strong> for 18 staff. 2 salaries (Mohan Das and Sunita Devi) are still pending processing. Total PF & ESI contribution: ₹18,400.',
+};
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  addMsg(msg, 'user');
+  input.value = '';
+  document.getElementById('chat-sugs').style.display = 'none';
+  setTimeout(() => {
+    const lower = msg.toLowerCase();
+    let reply = '🤔 Let me check your data... ';
+    for (const [key, val] of Object.entries(aiReplies)) {
+      if (lower.includes(key)) { reply = val; break; }
+    }
+    if (reply.startsWith('🤔')) reply += "I couldn't find a specific match, but I can help with food cost, invoices, revenue, Zomato commissions, GST, payroll, or vendor bills. What would you like to know?";
+    addMsg(reply, 'bot');
+  }, 600);
+}
+
+function sendSuggestion(el) {
+  document.getElementById('chat-input').value = el.textContent;
+  sendChat();
+}
+
+function addMsg(text, type) {
+  const msgs = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = 'msg ' + type;
+  div.innerHTML = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+</script>
+</body>
+</html>
