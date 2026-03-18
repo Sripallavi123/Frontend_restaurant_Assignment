@@ -408,18 +408,7 @@ select option { background:var(--surface2); }
 <div class="bar-group"><div class="bar-stack"><div class="bar" style="height:50%;background:var(--accent)"></div><div class="bar" style="height:36%;background:var(--accent2)"></div><div class="bar" style="height:18%;background:var(--blue)"></div></div><div class="bar-lbl">Thu</div></div>
 <div class="bar-group"><div class="bar-stack"><div class="bar" style="height:78%;background:var(--accent)"></div><div class="bar" style="height:35%;background:var(--accent2)"></div><div class="bar" style="height:22%;background:var(--blue)"></div></div><div class="bar-lbl">Fri</div></div>
 <div class="bar-group"><div class="bar-stack"><div class="bar" style="height:90%;background:var(--accent)"></div><div class="bar" style="height:40%;background:var(--accent2)"></div><div class="bar" style="height:30%;background:var(--blue)"></div></div><div class="bar-lbl">Sat</div></div>
-```
 
----
-
-**Fix 2 — AI Insights page (around line 753)**
-
-Find this:
-```
-${[
-  {c:'red',icon:'🚨',t:'Food Cost Emergency'...
-  ...
-].map(({c,icon,t,b,action})=>`...`).join('')}
               <div class="bar-group">
                 <div class="bar-stack">
                   <div class="bar" style="height:${a*100}%;background:var(--accent)"></div>
