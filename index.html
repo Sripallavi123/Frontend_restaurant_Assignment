@@ -63,7 +63,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
 .ai-btn:hover { background: rgba(232,160,69,0.18); }
 
 /* ── MAIN ── */
-.main { flex: 1; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.main { flex:1; height:100vh; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 16px 26px; border-bottom: 1px solid var(--border);
@@ -82,14 +82,17 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
 }
 .btn-add:hover { opacity: 0.85; }
 
-.content-area { flex: 1; overflow-y: auto; padding: 22px 26px; }
+.content-area { flex:1; overflow-y:auto; overflow-x:hidden; padding:22px 26px; background:var(--bg); min-height:0; }
 
 /* ── PAGES ── */
-.page { display: none; }
-.page.active { display: block; animation: fadeIn 0.25s ease; }
+.page { display:none; width:100%; }
+.page.active { display:block; animation:fadeIn 0.2s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ── SHARED COMPONENTS ── */
+
+.metrics-row-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:13px; margin-bottom:18px; }
 .metrics-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 13px; margin-bottom: 18px; }
 .metric-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
@@ -257,7 +260,19 @@ select option { background:var(--surface2); }
 .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--green); color:#fff; padding:10px 20px; border-radius:8px; font-size:13px; font-weight:500; z-index:200; display:none; animation:toastIn 0.2s ease; }
 @keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)} }
 
+
+/* INSIGHT CARDS */
+.insight-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 18px; display:flex; gap:14px; align-items:flex-start; margin-bottom:12px; }
+.insight-icon { font-size:22px; flex-shrink:0; }
+.insight-title { font-size:13px; font-weight:600; color:var(--text); margin-bottom:5px; }
+.insight-body { font-size:12px; color:var(--text2); line-height:1.5; }
 /* Scrollbar */
+
+/* INSIGHT CARDS */
+.insight-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 18px; display:flex; gap:14px; align-items:flex-start; margin-bottom:12px; }
+.insight-icon { font-size:22px; flex-shrink:0; }
+.insight-title { font-size:13px; font-weight:600; color:var(--text); margin-bottom:5px; }
+.insight-body { font-size:12px; color:var(--text2); line-height:1.5; }
 ::-webkit-scrollbar { width:4px; } ::-webkit-scrollbar-track { background:transparent; } ::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
 
 /* invoice/bill specific */
@@ -401,15 +416,14 @@ select option { background:var(--surface2); }
           </div>
           <div class="chart-wrap">
             <div class="bar-chart">
-             <div class="bar-group"><div class="bar-stack"><div class="bar" style="height:55%;background:var(--accent)"></div><div class="bar" style="height:35%;background:var(--accent2)"></div><div class="bar" style="height:10%;background:var(--blue)"></div></div><div class="bar-lbl">Sun</div></div>
-<div class="bar-group"><div class="bar-stack"><div class="bar" style="height:38%;background:var(--accent)"></div><div class="bar" style="height:40%;background:var(--accent2)"></div><div class="bar" style="height:8%;background:var(--blue)"></div></div><div class="bar-lbl">Mon</div></div>
-<div class="bar-group"><div class="bar-stack"><div class="bar" style="height:45%;background:var(--accent)"></div><div class="bar" style="height:38%;background:var(--accent2)"></div><div class="bar" style="height:12%;background:var(--blue)"></div></div><div class="bar-lbl">Tue</div></div>
-<div class="bar-group"><div class="bar-stack"><div class="bar" style="height:42%;background:var(--accent)"></div><div class="bar" style="height:42%;background:var(--accent2)"></div><div class="bar" style="height:5%;background:var(--blue)"></div></div><div class="bar-lbl">Wed</div></div>
-<div class="bar-group"><div class="bar-stack"><div class="bar" style="height:50%;background:var(--accent)"></div><div class="bar" style="height:36%;background:var(--accent2)"></div><div class="bar" style="height:18%;background:var(--blue)"></div></div><div class="bar-lbl">Thu</div></div>
-<div class="bar-group"><div class="bar-stack"><div class="bar" style="height:78%;background:var(--accent)"></div><div class="bar" style="height:35%;background:var(--accent2)"></div><div class="bar" style="height:22%;background:var(--blue)"></div></div><div class="bar-lbl">Fri</div></div>
-<div class="bar-group"><div class="bar-stack"><div class="bar" style="height:90%;background:var(--accent)"></div><div class="bar" style="height:40%;background:var(--accent2)"></div><div class="bar" style="height:30%;background:var(--blue)"></div></div><div class="bar-lbl">Sat</div></div>
-
-             
+              <div class="bar-group"><div class="bar-stack"><div class="bar" style="height:55%;background:var(--accent)"></div><div class="bar" style="height:35%;background:var(--accent2)"></div><div class="bar" style="height:10%;background:var(--blue)"></div></div><div class="bar-lbl">Sun</div></div>
+              <div class="bar-group"><div class="bar-stack"><div class="bar" style="height:38%;background:var(--accent)"></div><div class="bar" style="height:40%;background:var(--accent2)"></div><div class="bar" style="height:8%;background:var(--blue)"></div></div><div class="bar-lbl">Mon</div></div>
+              <div class="bar-group"><div class="bar-stack"><div class="bar" style="height:45%;background:var(--accent)"></div><div class="bar" style="height:38%;background:var(--accent2)"></div><div class="bar" style="height:12%;background:var(--blue)"></div></div><div class="bar-lbl">Tue</div></div>
+              <div class="bar-group"><div class="bar-stack"><div class="bar" style="height:42%;background:var(--accent)"></div><div class="bar" style="height:42%;background:var(--accent2)"></div><div class="bar" style="height:5%;background:var(--blue)"></div></div><div class="bar-lbl">Wed</div></div>
+              <div class="bar-group"><div class="bar-stack"><div class="bar" style="height:50%;background:var(--accent)"></div><div class="bar" style="height:36%;background:var(--accent2)"></div><div class="bar" style="height:18%;background:var(--blue)"></div></div><div class="bar-lbl">Thu</div></div>
+              <div class="bar-group"><div class="bar-stack"><div class="bar" style="height:78%;background:var(--accent)"></div><div class="bar" style="height:35%;background:var(--accent2)"></div><div class="bar" style="height:22%;background:var(--blue)"></div></div><div class="bar-lbl">Fri</div></div>
+              <div class="bar-group"><div class="bar-stack"><div class="bar" style="height:90%;background:var(--accent)"></div><div class="bar" style="height:40%;background:var(--accent2)"></div><div class="bar" style="height:30%;background:var(--blue)"></div></div><div class="bar-lbl">Sat</div></div>
+            </div>
             <div class="chart-legend">
               <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span> Dine-in</span>
               <span class="legend-item"><span class="legend-dot" style="background:var(--accent2)"></span> Delivery</span>
@@ -749,21 +763,30 @@ select option { background:var(--surface2); }
         <div><strong>AI Insights Engine — Active</strong><p>Analyzing your last 90 days of data. 6 new insights ready for review.</p></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:12px;">
-        ${[
-          {c:'red',icon:'🚨',t:'Food Cost Emergency',b:'Your food cost hit 31.2% this month — 3.1% above your 28% target. Primary drivers: chicken (+18%) and lamb (+22%). Estimated monthly loss vs. target: ₹14,900.', action:'Review Food Cost'},
-          {c:'accent',icon:'⚠️',t:'Delivery Commission Drain',b:'Zomato & Swiggy commissions totaled ₹28,600 this month (18.3% of delivery revenue). Industry average is 15–17%. Renegotiate your contract or switch high-volume items to dine-in promotions.', action:'View Delivery'},
-          {c:'green',icon:'💡',t:'Friday Peak Opportunity',b:'Your Friday & Saturday dine-in revenue is 65% higher than weekdays but labor cost stays the same. Consider a higher-margin special menu on weekends to capitalize on demand.', action:'View P&L'},
-          {c:'blue',icon:'📈',t:'Catering Growth Signal',b:'Catering revenue grew 24% this month. You\'ve had 4 event bookings. With proper invoicing follow-up, ₹48,000 is still pending collection from active clients.', action:'View Invoices'},
-          {c:'purple',icon:'🔮',t:'Next Month Forecast',b:'Based on current trends, April revenue is projected at ₹5.1L–₹5.4L (+6–12%). Raw material costs expected to rise 5–8% due to seasonal price changes. Book vendor contracts now.', action:'View Forecast'},
-          {c:'green',icon:'✅',t:'Labor Efficiency Win',b:'Your labor cost % dropped from 26% to 24.8% this month after shift optimization. The breakfast team reduction saved ₹4,200/week. Replicate this model for slow Tuesday lunches.', action:'View Labor'},
-        ].map(({c,icon,t,b,action})=>`
-          <div style="background:var(--surface);border:1px solid rgba(var(--${c}),0.2);border-left:3px solid var(--${c});border-radius:10px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start" class="panel">
-            <div style="font-size:22px;flex-shrink:0">${icon}</div>
-            <div style="flex:1">
-              <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px">${t}</div>
-              <div style="font-size:12px;color:var(--text2);line-height:1.5">${b}</div>
-            </div>
-          </div>`).join('')}
+          <div class="panel" style="border-left:3px solid var(--red);padding:16px 18px;display:flex;gap:14px;align-items:flex-start">
+            <div style="font-size:22px;flex-shrink:0">🚨</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px">Food Cost Emergency</div><div style="font-size:12px;color:var(--text2);line-height:1.5">Your food cost hit 31.2% this month — 3.1% above your 28% target. Primary drivers: chicken (+18%) and lamb (+22%). Estimated monthly loss vs. target: ₹14,900.</div></div>
+          </div>
+          <div class="panel" style="border-left:3px solid var(--accent);padding:16px 18px;display:flex;gap:14px;align-items:flex-start">
+            <div style="font-size:22px;flex-shrink:0">⚠️</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px">Delivery Commission Drain</div><div style="font-size:12px;color:var(--text2);line-height:1.5">Zomato &amp; Swiggy commissions totaled ₹28,600 this month (18.3% of delivery revenue). Industry average is 15–17%. Renegotiate your contract or switch high-volume items to dine-in promotions.</div></div>
+          </div>
+          <div class="panel" style="border-left:3px solid var(--green);padding:16px 18px;display:flex;gap:14px;align-items:flex-start">
+            <div style="font-size:22px;flex-shrink:0">💡</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px">Friday Peak Opportunity</div><div style="font-size:12px;color:var(--text2);line-height:1.5">Your Friday &amp; Saturday dine-in revenue is 65% higher than weekdays but labor cost stays the same. Consider a higher-margin special menu on weekends to capitalize on demand.</div></div>
+          </div>
+          <div class="panel" style="border-left:3px solid var(--blue);padding:16px 18px;display:flex;gap:14px;align-items:flex-start">
+            <div style="font-size:22px;flex-shrink:0">📈</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px">Catering Growth Signal</div><div style="font-size:12px;color:var(--text2);line-height:1.5">Catering revenue grew 24% this month. You have had 4 event bookings. With proper invoicing follow-up, ₹48,000 is still pending collection from active clients.</div></div>
+          </div>
+          <div class="panel" style="border-left:3px solid var(--purple);padding:16px 18px;display:flex;gap:14px;align-items:flex-start">
+            <div style="font-size:22px;flex-shrink:0">🔮</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px">Next Month Forecast</div><div style="font-size:12px;color:var(--text2);line-height:1.5">Based on current trends, April revenue is projected at ₹5.1L–₹5.4L (+6–12%). Raw material costs expected to rise 5–8% due to seasonal price changes. Book vendor contracts now.</div></div>
+          </div>
+          <div class="panel" style="border-left:3px solid var(--green);padding:16px 18px;display:flex;gap:14px;align-items:flex-start">
+            <div style="font-size:22px;flex-shrink:0">✅</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px">Labor Efficiency Win</div><div style="font-size:12px;color:var(--text2);line-height:1.5">Your labor cost % dropped from 26% to 24.8% this month after shift optimization. The breakfast team reduction saved ₹4,200/week. Replicate this model for slow Tuesday lunches.</div></div>
+          </div>
       </div>
     </div>
 
@@ -777,12 +800,12 @@ select option { background:var(--surface2); }
         <div class="panel">
           <div class="panel-head"><div class="panel-title">Revenue Forecast — Next 6 Months</div></div>
           <div style="padding:18px;">
-            ${[['Apr','5.20L',78,var_='var(--green)'],['May','5.48L',82,'var(--green)'],['Jun','4.90L',73,'var(--accent)'],['Jul','4.60L',69,'var(--accent)'],['Aug','5.10L',76,'var(--blue)'],['Sep','5.80L',87,'var(--green)']].map(([m,v,w,col])=>`
-            <div class="forecast-bar">
-              <div class="forecast-month">${m}</div>
-              <div class="forecast-track"><div class="forecast-fill" style="width:${w}%;background:${col}">₹${v}</div></div>
-              <div class="forecast-val">₹${v}</div>
-            </div>`).join('')}
+              <div class="forecast-bar"><div class="forecast-month">Apr</div><div class="forecast-track"><div class="forecast-fill" style="width:78%;background:var(--green)">₹5.20L</div></div><div class="forecast-val">₹5.20L</div></div>
+          <div class="forecast-bar"><div class="forecast-month">May</div><div class="forecast-track"><div class="forecast-fill" style="width:82%;background:var(--green)">₹5.48L</div></div><div class="forecast-val">₹5.48L</div></div>
+          <div class="forecast-bar"><div class="forecast-month">Jun</div><div class="forecast-track"><div class="forecast-fill" style="width:73%;background:var(--accent)">₹4.90L</div></div><div class="forecast-val">₹4.90L</div></div>
+          <div class="forecast-bar"><div class="forecast-month">Jul</div><div class="forecast-track"><div class="forecast-fill" style="width:69%;background:var(--accent)">₹4.60L</div></div><div class="forecast-val">₹4.60L</div></div>
+          <div class="forecast-bar"><div class="forecast-month">Aug</div><div class="forecast-track"><div class="forecast-fill" style="width:76%;background:var(--blue)">₹5.10L</div></div><div class="forecast-val">₹5.10L</div></div>
+          <div class="forecast-bar"><div class="forecast-month">Sep</div><div class="forecast-track"><div class="forecast-fill" style="width:87%;background:var(--green)">₹5.80L</div></div><div class="forecast-val">₹5.80L</div></div>
           </div>
         </div>
         <div class="panel">
@@ -883,7 +906,7 @@ function navigate(pageId) {
   // deactivate all nav items
   document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
   // activate matching nav item
-  const navEl = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+  const navEl = document.querySelector('.nav-item[data-page="' + pageId + '"]');
   if (navEl) navEl.classList.add('active');
 
   // hide all pages
